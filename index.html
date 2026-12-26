@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Sureshkrishna — Full Stack Developer &amp; AI/ML Builder from Madurai, India. Explore web platforms, machine learning systems, and academic research." />
+  <meta name="theme-color" content="#030305" />
+  <title>SURESHKRISHNA — Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="intro-active">
+  <!-- ===== CINEMATIC INTRO OVERLAY (Matches Reference Video) ===== -->
+  <div id="intro" class="intro-overlay" role="dialog" aria-modal="true" aria-label="Portfolio intro animation">
+    <canvas id="intro-canvas" aria-hidden="true"></canvas>
+
+    <div class="intro-stage" aria-hidden="true">
+      <div id="intro-sub" class="intro-sub">
+        <span class="sub-strong">Full Stack</span> <span class="sub-italic">Developer</span>
+      </div>
+    </div>
+
+    <button id="skip-intro" class="intro-skip" type="button" aria-label="Skip intro animation">
+      Skip Intro <span aria-hidden="true">→</span>
+    </button>
+  </div>
+
+  <!-- ===== TOP NAVIGATION BAR ===== -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="nav-brand" aria-label="Sureshkrishna Home">SURESHKRISHNA</a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span>
+      </button>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+        <a href="#home" data-section="home" class="active">HOME</a>
+        <a href="#about" data-section="about">ABOUT</a>
+        <a href="#services" data-section="services">SERVICES</a>
+        <a href="#projects" data-section="projects">PROJECTS</a>
+        <a href="#play" data-section="play">PLAY</a>
+        <a href="#contact" data-section="contact">CONTACT</a>
+      </nav>
+    </div>
+    <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <!-- ===== HERO SECTION ===== -->
+    <section id="home" class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <canvas id="hero-canvas" class="hero-canvas" aria-label="Interactive monochrome halftone dot portrait of Sureshkrishna"></canvas>
+
+      <div class="hero-content">
+        <h1 class="hero-title chrome-text" aria-label="Portfolio">PORTFOLIO</h1>
+        <div class="hero-meta">
+          <p class="hero-role">
+            <span class="role-strong">Full Stack</span> <span class="role-italic">Developer</span>
+          </p>
+          <p class="hero-sub">B.Sc. Computer Science (AI) · Madurai, India</p>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <button id="replay-intro" class="hero-pill" type="button">
+          <span class="pill-dot" aria-hidden="true"></span> Replay Intro
+        </button>
+        <a href="#about" class="scroll-cue" aria-label="Scroll to About section">
+          <span>Scroll</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 5v14M5 12l7 7 7-7" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== ABOUT / INTRO SECTION ===== -->
+    <section id="about" class="section about-section">
+      <div class="container about-grid">
+        <div class="about-left reveal">
+          <span class="eyebrow">ABOUT ME</span>
+          <h2 class="about-title chrome-text">Intro</h2>
+          <div class="about-quick">
+            <div class="quick-item">
+              <span class="quick-label">EDUCATION</span>
+              <span class="quick-value">B.Sc. Computer Science (AI)</span>
+              <span class="quick-meta">N.M.S. S. Vellaichamy Nadar College, Madurai</span>
+            </div>
+            <div class="quick-item">
+              <span class="quick-label">EXPERIENCE</span>
+              <span class="quick-value">Internship · CS Info Tech</span>
+              <span class="quick-meta">Web &amp; Software Development</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-card reveal">
+          <p id="about-bio" class="about-bio">
+            I design and build full-stack web applications, practical machine learning classifiers, and automation pipelines that solve real problems. From custom PHP &amp; MySQL e-commerce platforms like MD Frames to Flask-powered spam detection and AI study assistants, I focus on clean architecture, responsive interfaces, and reliable systems that actually ship.
+          </p>
+          <div class="about-stats">
+            <div>
+              <span class="stat-num">08+</span>
+              <span class="stat-label">Built Projects</span>
+            </div>
+            <div>
+              <span class="stat-num">05</span>
+              <span class="stat-label">Research Topics</span>
+            </div>
+            <div>
+              <span class="stat-num">III YR</span>
+              <span class="stat-label">CS (AI) Scholar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STACK MARQUEE + WHAT I CAN DO ===== -->
+    <section id="services" class="section services-section">
+      <div class="stack-wrap reveal">
+        <div class="container">
+          <span class="eyebrow">THE STACK</span>
+        </div>
+        <div class="marquee-shell" id="stack-marquee" aria-label="Technology stack"></div>
+      </div>
+
+      <div class="container services-heading-wrap reveal">
+        <h2 class="services-big chrome-text">
+          <span>WHAT I</span>
+          <span>CAN DO</span>
+        </h2>
+      </div>
+
+      <div class="container">
+        <div class="services-list" id="services-list" role="list"></div>
+      </div>
+    </section>
+
+    <!-- ===== FEATURED ENGINEERING / PROJECTS ===== -->
+    <section id="projects" class="section projects-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow accent-eyebrow"><span class="accent-dot"></span> SELECTED WORK</span>
+          <h2 class="section-title">PROJECTS</h2>
+        </div>
+
+        <div class="projects-list" id="projects-list"></div>
+      </div>
+    </section>
+
+    <!-- ===== INTERACTIVE ARCADE SHOWCASE ===== -->
+    <section id="play" class="section play-section">
+      <div class="container">
+        <div class="play-head reveal">
+          <span class="eyebrow accent-eyebrow"><span class="accent-dot"></span> INTERACTIVE ARCADE SHOWCASE</span>
+          <h2 class="play-title">BREAK IT IF YOU CAN</h2>
+          <p class="play-desc">Break the barrier. Clean code, resilient systems. Move your mouse, touch, or use arrow keys to control the paddle.</p>
+        </div>
+
+        <div class="arcade-frame reveal">
+          <div class="arcade-topbar">
+            <span class="arcade-tag">DESTRUCTIBLE 5×7 ASCII BITMAP FONT MATRIX</span>
+            <div class="arcade-hud">
+              <span class="hud-score">SCORE <strong id="game-score">0</strong></span>
+              <span class="hud-balls">BALLS <span id="game-balls" class="ball-dots" aria-label="3 balls remaining"></span></span>
+              <button id="game-reset" class="arcade-btn" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="arcade-canvas-wrap">
+            <canvas id="arcade-canvas" width="960" height="440" aria-label="Brick breaker game spelling CODE THAT SHIPS"></canvas>
+            <div id="arcade-overlay" class="arcade-overlay" hidden>
+              <p id="arcade-status" class="arcade-status"></p>
+              <button id="arcade-restart" class="arcade-cta" type="button">Play Again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== RESEARCH & ACADEMIC WORK ===== -->
+    <section id="research" class="section research-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow accent-eyebrow"><span class="accent-dot"></span> ACADEMIC &amp; RESEARCH</span>
+          <h2 class="section-title research-title">RESEARCH<br />PUBLICATIONS</h2>
+        </div>
+
+        <div class="research-grid" id="research-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT SECTION ===== -->
+    <section id="contact" class="section contact-section">
+      <div class="container contact-grid">
+        <div class="contact-left reveal">
+          <span class="availability-pill">
+            <span class="avail-dot" aria-hidden="true"></span>
+            AVAILABLE FOR COLLABORATION &amp; OPPORTUNITIES
+          </span>
+
+          <h2 class="contact-title">
+            <span class="chrome-text">LET'S BUILD</span><br />
+            <span class="gradient-warm">INTELLIGENT</span><br />
+            <span class="chrome-text">SYSTEMS.</span>
+          </h2>
+
+          <p class="contact-desc">
+            Open for full-stack web development, AI/ML prototyping, internship opportunities, and collaborative engineering projects.
+          </p>
+
+          <div class="contact-actions" id="contact-actions">
+            <a id="cta-email" class="cta-primary" href="#contact">Send an email <span aria-hidden="true">↗</span></a>
+            <button id="cta-copy" class="cta-secondary" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copy-label">Copy email</span>
+            </button>
+          </div>
+          <p id="contact-hint" class="contact-hint" hidden></p>
+        </div>
+
+        <div class="contact-card reveal">
+          <div class="info-row">
+            <span class="info-label">EMAIL</span>
+            <span class="info-value" id="info-email">Available on request</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">BASED IN</span>
+            <span class="info-value">Madurai, Tamil Nadu, India</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">FOCUS</span>
+            <span class="info-value">Full Stack · AI &amp; ML · Web Systems</span>
+          </div>
+          <div class="info-row info-row-last">
+            <span class="info-label">ELSEWHERE</span>
+            <div class="social-row" id="social-row"></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="container footer">
+        <p>© <span id="year">2026</span> Sureshkrishna. All rights reserved.</p>
+        <a href="#home" class="back-top">Back to top <span aria-hidden="true">↑</span></a>
+      </footer>
+    </section>
+  </main>
+
+  <script src="assets/portrait-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
