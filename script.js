@@ -513,145 +513,188 @@ function portraitFrame(W,H,aspect){
   return { drawW:width, cy:Math.max(top+height*.395,Math.min(center,bottom-height*.5)) };
 }
 function initHeroPortrait() {
+  const hero = document.getElementById("home");
   const canvas = document.getElementById("hero-canvas");
   const ctx = canvas.getContext("2d");
-  const hero = document.getElementById("home");
-  let W = 0;
-  let H = 0;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let mx = -9999;
-  let my = -9999;
-  let targetX = 0.5;
-  let targetY = 0.38;
-  let pointer = null, glowDirty = false, wasDrawn = false;
-  const sprites = new Map();
-  function dotSprite(radius, alpha, bright) {
-    const r = Math.max(1, Math.round(radius * dpr * 4));
-    const opacity = Math.round(alpha * 100);
-    const key = `${r}:${opacity}:${bright}`;
-    let sprite = sprites.get(key);
-    if (!sprite) {
-      const rad = r / 4;
-      sprite = document.createElement('canvas');
-      sprite.width = sprite.height = 2 * Math.ceil(rad + 1);
-      const c = sprite.getContext('2d');
-      c.fillStyle = bright ? `rgba(255,255,255,${opacity/100})` : `rgba(206,212,224,${opacity/100})`;
-      c.beginPath(); c.arc(sprite.width/2, sprite.height/2, rad, 0, Math.PI*2); c.fill();
-      if (sprites.size >= 4096) sprites.clear();
-      sprites.set(key, sprite);
-    }
-    return sprite;
+  let cache,patch,ox,oy;
+  const glow = hero.querySelector(".hero-glow");
+  // Keep the moving light on a composited layer, outside the dot bitmap.
+  glow.style.background = "radial-gradient(ellipse 46% 52% at 50% 34%,#ffffff17,#ffffff05 45%,transparent 72%)";
+  const light = document.createElement("div");
+  light.style.cssText = "position:absolute;width:580px;height:580px;left:-290px;top:-290px;pointer-events:none;background:radial-gradient(circle,#ffffff0f,transparent 70%);will-change:transform";
+  glow.append(light);
+  if (!REDUCED_MOTION) canvas.animate?.([{opacity:1},{opacity:.965}],{duration:1800,iterations:Infinity,direction:'alternate'});
+  const pad = document.createElement("div");
+  pad.setAttribute("aria-hidden","true");
+  pad.style.cssText = "position:absolute;z-index:2;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;clip-path:polygon(23% 7%,77% 7%,80% 34%,71% 62%,66% 69%,88% 82%,88% 100%,12% 100%,12% 82%,34% 69%,29% 62%,20% 34%)";
+  hero.append(pad);
+  let W,H,dpr,cx,cy,w,h,R,points,rows,frame=0,dirty=true,previous=null;
+  let pointer=null,held=null,offsetX=0,offsetY=0,scattered=false;
+  function schedule() {
+    if (!frame && !document.hidden) frame=requestAnimationFrame(paint);
   }
+  function invalidate(){ dirty=true; schedule(); }
+  function layout() {
+    W=canvas.clientWidth; H=canvas.clientHeight;
+    if (!W || !H) return;
+    const data=portraitData;
+    const box=portraitFrame(W,H,data.aspect);
+    w=box.drawW; h=w*data.aspect; cx=W/2; cy=box.cy;
+    R=Math.min(120,Math.max(50,W*.14));
+    dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(3500000/(W*H)));
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+    ox=Math.floor((cx-w/2-8)*dpr); oy=Math.floor((cy-h/2-8)*dpr);
+    cache=ctx.createImageData(Math.ceil((w+16)*dpr),Math.ceil((h+16)*dpr));
+    const side=Math.ceil((2*R+14)*dpr);
+    patch=ctx.createImageData(side,side);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    Object.assign(pad.style,{left:cx-w/2+'px',top:cy-h/2+'px',width:w+'px',height:h+'px'});
+    const maxR=Math.max(1.15,w/data.cols*.49);
+    rows=Array.from({length:data.rows},()=>[]);
+    points=data.pts.map(p=>{
+      const x=cx+p.nx*w, y=cy+p.ny*h;
+      const r=(.45+p.lum*(maxR-.35))*.92;
+      const a=(.16+p.lum*.84)*.92;
+      const dot={x,y,r,bright:p.lum>.68,alpha:Math.round(a*(p.lum>.68?255:224)),bin:Math.round(p.lum*48),dx:p.sx*W*.48+p.sinSeed*26,dy:p.sy*H*.75+p.cosSeed*30};
+      rows[Math.round((p.ny+.5)*data.rows)].push(dot);
+      return dot;
+    });
+    // Cache the resting portrait once. Only a small rectangle changes on hover.
+    for(const p of points) raster(cache,p,p.x*dpr-ox,p.y*dpr-oy,p.r*dpr);
 
-  function resize() {
-    W = canvas.clientWidth;
-    H = canvas.clientHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sprites.clear(); wasDrawn = false;
+    const shade=hero.querySelector('.portrait-shadow')||document.createElement('div');
+    shade.className='portrait-shadow';
+    shade.style.cssText='position:absolute;pointer-events:none;background:radial-gradient(ellipse closest-side,#0005 18%,#0003 66%,transparent);width:'+w*.78+'px;height:'+h*1.04+'px;left:'+(cx-w*.357)+'px;top:'+(cy-h*.48)+'px';
+    glow.append(shade);
+    dirty=false;previous=null;scattered=true;
   }
-
-  window.addEventListener("resize", resize);
-  resize();
-
-  hero.addEventListener("pointermove", (e) => {
-    pointer = { x: e.clientX, y: e.clientY }; glowDirty = true;
-  });
-
-  hero.addEventListener("pointerleave", () => {
-    pointer = null; glowDirty = false;
-    mx = -9999;
-    my = -9999;
-  });
-
-  let startTime = performance.now();
-  function draw(now) {
-    const t = (now - startTime) * 0.001;
-    requestAnimationFrame(draw);
-    const rect = hero.getBoundingClientRect();
-    if (!W || !H || rect.bottom <= 0 || rect.top >= window.innerHeight || !portraitData || document.body.classList.contains("intro-active")) {
-      if (wasDrawn) { ctx.clearRect(0,0,W,H); wasDrawn = false; }
-      return;
-    }
-    if (pointer) {
-      mx = pointer.x - rect.left; my = pointer.y - rect.top;
-      targetX = mx / W; targetY = my / H;
-      if (glowDirty) {
-        hero.style.setProperty("--mx", `${mx}px`);
-        hero.style.setProperty("--my", `${my}px`);
-        glowDirty = false;
+  // Rasterize at device resolution into reusable buffers. No per-dot canvas calls.
+  function raster(image,p,x,y,r){
+    const pixels=image.data,width=image.width,outer=r+.5;
+    const x0=Math.max(0,Math.floor(x-outer)),x1=Math.min(width,Math.ceil(x+outer));
+    const y0=Math.max(0,Math.floor(y-outer)),y1=Math.min(image.height,Math.ceil(y+outer));
+    for(let j=y0;j<y1;j++){
+      const dy=j+.5-y;
+      for(let i=x0;i<x1;i++){
+        const dx=i+.5-x,dist=dx*dx+dy*dy;
+        if(dist>=outer*outer)continue;
+        const a=p.alpha*Math.min(1,outer-Math.sqrt(dist));
+        const k=(j*width+i)*4;
+        pixels[k]=p.bright?255:206;pixels[k+1]=p.bright?255:212;pixels[k+2]=p.bright?255:224;
+        pixels[k+3]+=a*(1-pixels[k+3]/255);
       }
     }
-    ctx.clearRect(0, 0, W, H);
-    wasDrawn = true;
-
-    const fraction = REDUCED_MOTION ? 0 : Math.min(1, Math.max(0, -rect.top / H * 1.55));
-    const fade = fraction * fraction * (3 - 2 * fraction);
-    const spread = fade * fade;
-    if (portraitData && fade < 1 && !document.body.classList.contains("intro-active")) {
-      ctx.globalAlpha = 1 - fade;
-      const { pts, cols, rows, aspect } = portraitData;
-      const {drawW,cy:baseY}=portraitFrame(W,H,aspect);
-      const drawH = drawW * aspect;
-      const cx = W * 0.5 + (targetX - 0.5) * 14;
-      const cy = baseY + (targetY - 0.4) * 10;
-      const cell = drawW / cols;
-      const maxR = Math.max(1.15, cell * 0.49);
-      // Feather the cast shadow into the existing hero lighting as the dots disperse.
-      ctx.save();
-      ctx.translate(cx+drawW*.033,cy+drawH*.04);
-      ctx.scale(drawW*.39,drawH*.52);
-      const shade=ctx.createRadialGradient(0,0,.18,0,0,1);
-      shade.addColorStop(0,"rgba(0,0,0,.33)");
-      shade.addColorStop(.66,"rgba(0,0,0,.21)");
-      shade.addColorStop(1,"rgba(0,0,0,0)");
-      ctx.fillStyle=shade;
-      ctx.fillRect(-1,-1,2,2);
-      ctx.restore();
-      const repelRadius = Math.min(120, W * 0.14);
-
-      const sinT = Math.sin(t * 2.1), cosT = Math.cos(t * 2.1);
-      for (let i = 0; i < pts.length; i++) {
-        const p = pts[i];
-        let x = cx + p.nx * drawW;
-        let y = cy + p.ny * drawH;
-
-        // Reuse each point's vector in both directions so scrolling back restores the face.
-        x += spread * (p.sx * W * .48 + p.sinSeed * 26);
-        y += spread * (p.sy * H * .75 + p.cosSeed * 30);
-        // Subtle living shimmer
-        const wave = 0.92 + 0.08 * (sinT * p.cosSeed + cosT * p.sinSeed);
-        const dx = x - mx;
-        const dy = y - my;
-        const dist2 = dx * dx + dy * dy;
-
-        let boost = 1;
-        if (dist2 < repelRadius * repelRadius && dist2 > 0.01) {
-          const dist = Math.sqrt(dist2);
-          const force = (1 - dist / repelRadius);
-          const push = force * force * 24;
-          x += (dx / dist) * push;
-          y += (dy / dist) * push;
-          boost = 1 + force * 0.45;
+  }
+  function move(e){
+    if(!e.isPrimary || (e.pointerType!=='mouse' && held!==e.pointerId))return;
+    pointer={x:e.clientX,y:e.clientY};schedule();
+  }
+  function release(e){
+    if(!e.isPrimary || (held!==null && e.pointerId!==held))return;
+    held=null;pointer=null;schedule();
+  }
+  pad.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary)return;
+    if(e.pointerType!=='mouse'){
+      held=e.pointerId;
+      if(pad.hasPointerCapture?.(held)===false && e.isTrusted)pad.setPointerCapture(held);
+    }
+    move(e);
+  });
+  hero.addEventListener('pointermove',move,{passive:true});
+  hero.addEventListener('pointerleave',e=>{if(held===null)release(e)});
+  hero.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')release(e)});
+  hero.addEventListener('pointercancel',release);
+  pad.addEventListener('lostpointercapture',e=>{if(e.pointerId===held)release(e)});
+  window.addEventListener('blur',()=>{held=null;pointer=null;schedule()});
+  function paint(){
+    frame=0;
+    if(!portraitData || document.body.classList.contains('intro-active'))return;
+    const rect=hero.getBoundingClientRect();
+    if(rect.bottom<=0 || rect.top>=innerHeight)return;
+    if(dirty)layout();
+    if(!W||!H)return;
+    const f=REDUCED_MOTION?0:Math.min(1,Math.max(0,-rect.top/H*1.55));
+    const fade=f*f*(3-2*f);
+    const mx=pointer?pointer.x-rect.left:W*.5,my=pointer?pointer.y-rect.top:H*.38;
+    const tx=pointer&&!REDUCED_MOTION?(mx/W-.5)*14:0,ty=pointer&&!REDUCED_MOTION?(my/H-.4)*10:0;
+    if(tx!==offsetX||ty!==offsetY){
+      offsetX=tx; offsetY=ty;canvas.style.transform='translate3d('+tx+'px,'+ty+'px,0)';
+    }
+    light.style.transform='translate3d('+mx+'px,'+my+'px,0)';
+    const x=mx-tx,y=my-ty;
+    if(fade>0){
+      previous=null;scattered=true;ctx.clearRect(0,0,W,H);
+      if(fade===1)return;
+      const s=fade*fade;
+      ctx.globalAlpha=1-fade;
+      for(const p of points){
+        const px=p.x+s*p.dx,py=p.y+s*p.dy;
+        if(py< -rect.top-5 || py>H+5 || px< -5 || px>W+5)continue;
+        repel(p,px,py,x,y);
+      }
+      flush();ctx.globalAlpha=1;return;
+    }
+    if(scattered){
+      ctx.clearRect(0,0,W,H);ctx.putImageData(cache,ox,oy);scattered=false;
+    }else if(previous){
+      ctx.putImageData(cache,ox,oy,previous.x-ox,previous.y-oy,patch.width,patch.height);
+    }
+    previous=null;
+    if(!pointer || Math.abs(x-cx)>w/2+R || Math.abs(y-cy)>h/2+R)return;
+    const u=Math.floor((x-R-6)*dpr),v=Math.floor((y-R-6)*dpr);
+    const left=u/dpr,top=v/dpr,side=patch.width/dpr;
+    previous={x:u,y:v};
+    patch.data.fill(0);
+    const start=Math.max(0,Math.floor(((top-6-cy)/h+.5)*rows.length));
+    const end=Math.min(rows.length,Math.ceil(((top+side+6-cy)/h+.5)*rows.length));
+    for(let j=start;j<end;j++){
+      for(const p of rows[j]){
+        if(p.x<left-6)continue;
+        if(p.x>left+side+6)break;
+        const dx=p.x-x,dy=p.y-y,d2=dx*dx+dy*dy;
+        let push=0,k=0;
+        if(d2<R*R&&d2>.01){
+          const d=Math.sqrt(d2);k=1-d/R;push=k*k*24/d;
         }
-
-        const r = Math.min(maxR * 1.3, (0.45 + p.lum * (maxR - 0.35)) * wave * boost);
-        const alpha = Math.min(1, (0.16 + p.lum * 0.84) * wave);
-
-        const bright = p.lum > 0.68;
-        const sprite = dotSprite(r, bright ? alpha : alpha * 0.88, bright);
-        const size = sprite.width / dpr;
-        ctx.drawImage(sprite, x-size/2, y-size/2, size, size);
+        raster(patch,p,(p.x+dx*push)*dpr-u,(p.y+dy*push)*dpr-v,p.r*dpr*(1+k*.45));
       }
     }
-
-    ctx.globalAlpha = 1;
+    ctx.putImageData(patch,u,v);
   }
-  requestAnimationFrame(draw);
+  // Batch equal-luminance dots so the browser submits at most 49 fills.
+  const palette=Array.from({length:49},(_,i)=>{
+    const a=(.16+i/48*.84)*.92;
+    return i/48>.68?'rgba(255,255,255,'+a+')':'rgba(206,212,224,'+a*.88+')';
+  });
+  const paths=new Array(49);
+  function flush(){
+    for(let i=0;i<paths.length;i++){
+      if(!paths[i])continue;
+      ctx.fillStyle=palette[i];ctx.fill(paths[i]);paths[i]=null;
+    }
+  }
+  function repel(p,px,py,x,y){
+    const dx=px-x,dy=py-y,d2=dx*dx+dy*dy;
+    let r=p.r;
+    if(pointer&&d2<R*R&&d2>.01){
+      const d=Math.sqrt(d2),k=1-d/R,push=k*k*24/d;
+      px+=dx*push;py+=dy*push;r*=1+k*.45;
+    }
+    const path=paths[p.bin]||(paths[p.bin]=new Path2D());
+    path.moveTo(px+r,py);path.arc(px,py,r,0,Math.PI*2);
+  }
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',invalidate,{passive:true});
+  document.addEventListener('visibilitychange',schedule);
+  if(window.ResizeObserver){
+    const observer=new ResizeObserver(invalidate);
+    observer.observe(hero);observer.observe(hero.querySelector('.hero-title'));
+  }
+  new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});
+  document.fonts?.ready.then(invalidate);
+  return invalidate;
 }
-
 function playIntro() {
   const overlay = document.getElementById("intro");
   const canvas = document.getElementById("intro-canvas");
@@ -1226,7 +1269,7 @@ function initArcade() {
 document.addEventListener("DOMContentLoaded", () => {
   renderContent();
   initScrollAndNav();
-  initHeroPortrait();
+  const refreshPortrait = initHeroPortrait();
   initArcade();
 
   document.getElementById("replay-intro").addEventListener("click", () => {
@@ -1239,6 +1282,7 @@ document.addEventListener("DOMContentLoaded", () => {
   img.onload = () => {
     portraitData = samplePortraitPoints(img, 144);
     for (const p of portraitData.pts) { p.sinSeed = Math.sin(p.seed); p.cosSeed = Math.cos(p.seed); }
+    refreshPortrait();
   };
   img.src = window.PORTRAIT_DATA_URI || "assets/portrait.png";
 
