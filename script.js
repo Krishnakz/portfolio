@@ -530,6 +530,57 @@ function initHeroPortrait() {
   hero.append(pad);
   let W,H,dpr,cx,cy,w,h,R,points,rows,frame=0,dirty=true,previous=null;
   let pointer=null,held=null,offsetX=0,offsetY=0,scattered=false;
+  // A sparse sample of the portrait continues past the hero into the margins.
+  const sky=document.createElement('div');
+  sky.id='portrait-stars';
+  sky.setAttribute('aria-hidden','true');
+  sky.style.cssText='position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5;display:none';
+  document.body.append(sky);
+  let stars=[],lastSpread=-1;
+  function prepareStars(){
+    const count=Math.max(32,Math.min(100,Math.round(innerWidth*innerHeight/14500)));
+    if(!points.length)return;
+    while(stars.length>count)stars.pop().el.remove();
+    while(stars.length<count){
+      const el=document.createElement('i');
+      const size=1+Math.random()*.85;
+      el.style.cssText='position:absolute;top:0;left:0;border-radius:50%;background:#d6e3ff;box-shadow:0 0 3px #accfff55;width:'+size+'px;height:'+size+'px';
+      sky.append(el);
+      const period=3800+Math.random()*6100;
+      const peak=.34+Math.random()*.25;
+      const phase=.2+Math.random()*.6;
+      if(!REDUCED_MOTION && el.animate){
+        el.animate([{opacity:.13},{opacity:.07,offset:phase-.14},
+          {opacity:peak,offset:phase},{opacity:.12,offset:phase+.14},{opacity:.13}],
+          {duration:period,delay:-Math.random()*period,iterations:Infinity,easing:'linear'});
+      }else el.style.opacity='.22';
+      stars.push({el,u:Math.random(),v:Math.random(),seed:Math.random()});
+    }
+    stars.forEach((s,i)=>{
+      s.p=points[Math.floor(s.seed*points.length)];
+      const inset=.012+Math.pow(s.u,1.55)*(W<640?.12:.19);
+      s.x=W*(i%2?1-inset:inset);
+      s.y=innerHeight*(.055+.935*(Math.floor(i/2)+s.v)/Math.ceil(count/2));
+    });
+    lastSpread=-1;
+  }
+  function updateStars(top){
+    const progress=Math.min(1,Math.max(0,-top/H*1.55));
+    if(progress===lastSpread)return;
+    lastSpread=progress;
+    if(progress<.18){sky.style.display='none';return}
+    sky.style.display='block';
+    const fade=progress*progress*(3-2*progress);
+    const t=Math.max(0,(progress-.26)/.74);
+    const settle=REDUCED_MOTION?1:t*t*(3-2*t);
+    sky.style.opacity=String(Math.min(1,(progress-.18)*1.75));
+    for(const s of stars){
+      const x=s.p.x+fade*fade*s.p.dx;
+      const y=top+s.p.y+fade*fade*s.p.dy;
+      const px=x+(s.x-x)*settle,py=y+(s.y-y)*settle;
+      s.el.style.transform='translate3d('+px+'px,'+py+'px,0)';
+    }
+  }
   function schedule() {
     if (!frame && !document.hidden) frame=requestAnimationFrame(paint);
   }
@@ -566,6 +617,7 @@ function initHeroPortrait() {
     shade.className='portrait-shadow';
     shade.style.cssText='position:absolute;pointer-events:none;background:radial-gradient(ellipse closest-side,#0005 18%,#0003 66%,transparent);width:'+w*.78+'px;height:'+h*1.04+'px;left:'+(cx-w*.357)+'px;top:'+(cy-h*.48)+'px';
     glow.append(shade);
+    prepareStars();
     dirty=false;previous=null;scattered=true;
   }
   // Rasterize at device resolution into reusable buffers. No per-dot canvas calls.
@@ -609,11 +661,12 @@ function initHeroPortrait() {
   window.addEventListener('blur',()=>{held=null;pointer=null;schedule()});
   function paint(){
     frame=0;
-    if(!portraitData || document.body.classList.contains('intro-active'))return;
+    if(!portraitData || document.body.classList.contains('intro-active')){sky.style.display='none';lastSpread=-1;return}
     const rect=hero.getBoundingClientRect();
-    if(rect.bottom<=0 || rect.top>=innerHeight)return;
     if(dirty)layout();
     if(!W||!H)return;
+    updateStars(rect.top);
+    if(rect.bottom<=0 || rect.top>=innerHeight)return;
     const f=REDUCED_MOTION?0:Math.min(1,Math.max(0,-rect.top/H*1.55));
     const fade=f*f*(3-2*f);
     const mx=pointer?pointer.x-rect.left:W*.5,my=pointer?pointer.y-rect.top:H*.38;
