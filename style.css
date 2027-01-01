@@ -1594,3 +1594,44 @@ svg {
 .cert{text-align:center;border:.6cqw double #b89769;padding:4cqw 0;background:#fff5e2;color:#573c2e}.sample .cert small,.sample .cert p{color:#744c28}.cert h4{font:italic 5.5cqw Georgia,serif}.cert span{font-size:2cqw}
 .social-btn{display:flex;align-items:center;gap:7px;width:auto;padding:0 13px;font-size:13px;border-radius:22px}
 .info-value:hover{color:var(--accent)}
+
+/* Internship experience and international research presentations */
+.experience-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: radial-gradient(ellipse 46% 50% at 12% 12%, rgba(255, 69, 38, 0.055), transparent 70%), var(--bg);
+}
+.internship-card { align-content: start; gap: 20px; }
+.internship-card .experience-date {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .09em;
+}
+.internship-card h3 { font-size: clamp(19px, 2vw, 26px); margin: 12px 0 4px; }
+.internship-card .experience-company { color: var(--text); font-weight: 600; font-size: 15px; margin-bottom: 13px; }
+.internship-card .proj-btn { justify-self: start; }
+.internship-projects { margin-top: 24px; border: 1px solid var(--border); border-radius: 18px; padding: clamp(18px, 3vw, 30px); background: rgba(255,255,255,.018); }
+.internship-project-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+.internship-project-heading h3, .experience-training h3, .research-subheading { margin: 0; color: var(--text); font-size: clamp(19px, 2.3vw, 27px); letter-spacing: -.02em; line-height: 1.3; }
+.internship-project-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.internship-project-grid a { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 14px; row-gap: 3px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,.02); transition: border-color .25s ease, background .25s ease; }
+.internship-project-grid a strong { color: var(--text); font-size: 16px; }
+.internship-project-grid a span:first-of-type { grid-column: 1; color: var(--text-dim); font-size: 13px; }
+.internship-project-grid a span:last-of-type { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--accent); }
+.internship-project-grid a:hover, .internship-project-grid a:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+.experience-training { margin-top: 24px; border-left: 2px solid var(--accent); padding: 16px 20px; background: rgba(255,255,255,.018); }
+.experience-training h3 { margin-top: 8px; font-size: 20px; }
+.experience-training p { margin: 6px 0 0; color: var(--text-dim); font-size: 14px; }
+#research-grid .research-card h3 { margin-top: 12px; font-size: clamp(18px, 2vw, 22px); line-height: 1.38; }
+#research-grid .research-card .research-presentation-type { margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--border); color: var(--text-dim); font-family: var(--font-mono); font-size: 11px; letter-spacing: .03em; }
+.research-subheading { margin-top: 42px; margin-bottom: 18px; }
+.research-topics-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media (min-width: 761px) and (max-width: 1000px) {
+  .nav-inner { gap: 14px; }
+  .nav-links { gap: 12px; }
+  .nav-links a { font-size: 10px; letter-spacing: .07em; white-space: nowrap; }
+}
+@media (max-width: 760px) {
+  .nav-links { max-height: calc(100dvh - var(--nav-h)); overflow-y: auto; }
+  .internship-project-grid, .research-topics-grid { grid-template-columns: 1fr; }
+}

@@ -193,11 +193,26 @@ const PROJECTS = [
 
 const RESEARCH = [
   {
-    num: "01",
-    title: "Comparative Analysis of AI-Powered Sentiment Analysis",
-    desc: "Evaluating lexicon-based techniques versus machine-learning classifiers on real text sentiment.",
-    tag: "NLP & ML",
+    tag: "GERMANY",
+    title: "AI-Powered Opinion Mining: A Comparison of Lexicon-Based and Machine Learning-Based Approaches",
+    desc: "XI International Congress on Global Practice of Multidisciplinary Scientific Studies",
+    kind: "International research paper presentation",
   },
+  {
+    tag: "DUBAI, UAE",
+    title: "AI-Trained Spam Email Detection: Comparative Analysis of Spam Email Detection using NLP Techniques",
+    desc: "ISPEC 14th International Conference on Social Science & Humanities",
+    kind: "International research paper presentation",
+  },
+  {
+    tag: "İZMİR, TÜRKİYE",
+    title: "If Buying Isn't Owning, Then Piracy Isn't Stealing: A Debate on Digital Rights",
+    desc: "4th International Iyonya Scientific Research Congress",
+    kind: "International research paper presentation",
+  },
+];
+
+const RESEARCH_TOPICS = [
   {
     num: "02",
     title: "TensorFlow vs PyTorch",
@@ -221,12 +236,6 @@ const RESEARCH = [
     title: "AI Hardware Accelerators",
     desc: "Architectural overview comparing GPUs, TPUs, and FPGAs for modern AI workloads.",
     tag: "ARCHITECTURE",
-  },
-  {
-    num: "06",
-    title: "CS Info Tech · Internship",
-    desc: "Practical software development experience complementing academic CS (AI) coursework.",
-    tag: "EXPERIENCE",
   },
 ];
 
@@ -388,20 +397,25 @@ function renderContent() {
     projList.appendChild(row);
   });
 
-  // Research Grid
-  const resGrid = document.getElementById("research-grid");
-  RESEARCH.forEach((r) => {
-    const card = document.createElement("article");
-    card.className = "research-card reveal";
-    card.innerHTML = `
-      <div>
-        <span class="research-num">/ ${r.num} · ${r.tag}</span>
-        <h3>${r.title}</h3>
-        <p>${r.desc}</p>
-      </div>
-    `;
-    resGrid.appendChild(card);
-  });
+  // Research presentations and additional research topics
+  function renderResearchGrid(id, entries) {
+    const grid = document.getElementById(id);
+    entries.forEach((r) => {
+      const card = document.createElement("article");
+      card.className = "research-card reveal";
+      card.innerHTML = `
+        <div>
+          <span class="research-num">${r.tag}</span>
+          <h3>${r.title}</h3>
+          <p>${r.desc}</p>
+          ${r.kind ? `<p class="research-presentation-type">${r.kind}</p>` : ""}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+  renderResearchGrid("research-grid", RESEARCH);
+  renderResearchGrid("research-topics-grid", RESEARCH_TOPICS);
 
   // Contact Configuration
   const infoEmail = document.getElementById("info-email");
