@@ -28,7 +28,7 @@ const SERVICES = [
   {
     num: "02",
     title: "AI & Machine Learning Classification Systems",
-    desc: "Practical machine learning applications powered by Python and Flask, including text classification, SMS spam detection, and fake news analysis deployed on free-tier cloud infrastructure.",
+    desc: "Practical machine learning applications powered by Python and Flask, including text classification and fake news analysis deployed on free-tier cloud infrastructure.",
     tags: ["Python", "Flask", "Naive Bayes", "Gunicorn", "Render"],
   },
   {
@@ -74,26 +74,6 @@ const PROJECTS = [
   },
   {
     "num": "02",
-    "category": "TEXT CLASSIFICATION",
-    "title": "MK",
-    "serif": "Shield",
-    "lead": "Check an SMS for signs of spam.",
-    "desc": "A Flask app runs a Naive Bayes classifier on pasted messages. The mobile interface shows the prediction and a summary of recent checks.",
-    "tags": [
-      "Python",
-      "Flask",
-      "Naive Bayes",
-      "Gunicorn"
-    ],
-    "solid": "#58cbff",
-    "body": "<div><small>MK SHIELD</small><h4>Check a message</h4><p class=\"field\">Claim your free prize now!</p><b>⚠ &nbsp; Likely spam</b></div>",
-    "url": "",
-    "urlLabel": "GitHub",
-    "secondaryUrl": "",
-    "secondaryLabel": "GitHub"
-  },
-  {
-    "num": "03",
     "category": "CAMPUS AI",
     "title": "NMSSVNC",
     "serif": "AI Assistant",
@@ -112,7 +92,7 @@ const PROJECTS = [
     "secondaryLabel": "GitHub"
   },
   {
-    "num": "04",
+    "num": "03",
     "category": "EDUCATION",
     "title": "StudyMate",
     "serif": "AI",
@@ -131,7 +111,7 @@ const PROJECTS = [
     "secondaryLabel": "GitHub"
   },
   {
-    "num": "05",
+    "num": "04",
     "category": "CAREER TOOLS",
     "title": "AI Resume",
     "serif": "Analyzer",
@@ -152,7 +132,7 @@ const PROJECTS = [
     "secondaryLabel": "Screening code"
   },
   {
-    "num": "06",
+    "num": "05",
     "category": "AUTOMATION",
     "title": "Math Day",
     "serif": "2026",
@@ -172,7 +152,7 @@ const PROJECTS = [
     "secondaryLabel": "GitHub"
   },
   {
-    "num": "07",
+    "num": "06",
     "category": "NEWS CLASSIFICATION",
     "title": "Fake News",
     "serif": "Detection",
@@ -191,7 +171,7 @@ const PROJECTS = [
     "secondaryLabel": "GitHub"
   },
   {
-    "num": "08",
+    "num": "07",
     "category": "RETAIL SOFTWARE",
     "title": "MK Games",
     "serif": "Billing",
